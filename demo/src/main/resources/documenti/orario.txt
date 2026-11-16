@@ -1,0 +1,6 @@
+Lunedi': mate, ita, storia, fisica
+martedi': storia, mate, ginna, ita
+mercoledi': mate, storia, storia, storia
+giovedi': info, info, info, ita
+venerdi': info, mate, mate, storia
+sabato: diritto, ita, sistemi, ita

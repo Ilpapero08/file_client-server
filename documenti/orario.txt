@@ -1,0 +1,6 @@
+LUN: ita , ita , ita , cad
+MAR: storia , info , storia , religione
+MER: studio assistito , mate , info , storia
+GIO: gestione , mate , ita , ita
+VEN: storia , mate , storia , mate
+SAB: ita , ita , ita , ita 

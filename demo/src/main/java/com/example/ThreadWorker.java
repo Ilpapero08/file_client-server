@@ -9,6 +9,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public class ThreadWorker extends Thread {
@@ -21,11 +22,7 @@ public class ThreadWorker extends Thread {
         socket = s;
     }
 
-    File cartella = new File("src/main/resources/documenti");
-
-    File file_vuoto = new File(cartella, "vuoto.txt");
-    File file_orario = new File(cartella, "orario.txt");
-    File file_saluto = new File(cartella, "saluto.txt");
+    File cartella = new File("documenti");
 
     @Override
     public void run() {
@@ -35,6 +32,11 @@ public class ThreadWorker extends Thread {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
+            this.in = in;
+            this.out = out;
+
+            out.println("Sei formidabile!");
+
             String richiesta = in.readLine();
 
             if (!richiesta.equals(null)) {
@@ -42,56 +44,57 @@ public class ThreadWorker extends Thread {
 
                     String[] parti = richiesta.trim().split("\\s+");
 
-                    if(parti[0] == "LEGGI"){
+                    if (parti[0].equals("LEGGI")) {
 
                         if (parti.length == 2) {
-                            File[] listaFile = cartella.listFiles();
-                            
-                            File file = file_orario; // per metterci qualcosa
 
-                            if(parti[1] == "vuoto.txt"){
-                                file = file_vuoto;
-                            } else if(parti[1] == "orario.txt"){
-                                file = file_orario;
-                            } else if(parti[1] == "saluto.txt"){
-                                file = file_saluto;
-                            } else{
-                                out.println("ERR NOTFOUND");
-                                socket.close();
-                            }
+                            String nomeFile = parti[1];
+                            File file = new File(cartella, nomeFile);
 
-                            if (Arrays.asList(listaFile).contains(file)) {
+                            if (file.isFile()) {
 
-                                if (file.isFile()) {
+                                out.println("OK FILE");
+                                out.println();
 
-                                    out.println("OK FILE");
+                                try (BufferedReader lettoreFile = new BufferedReader(
+                                        new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+
+                                    String riga;
+                                                
+                                    while ((riga = lettoreFile.readLine()) != null) {
+                                        out.println(riga);
+                                    }   
+                                    
                                     out.println();
+                                    out.println("DONE, BYEE");
+                                    socket.close();
 
-                                    try (BufferedReader lettoreFile = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-
-                                        String riga;
-
-                                        while ((riga = lettoreFile.readLine()) != null) {
-                                            out.println(riga);
-                                        }
-
-                                    } catch (IOException e) {
-                                        System.err.println("Errore durante la lettura di " + file.getName());
-                                        e.printStackTrace();
-                                    }
+                                } catch (IOException e) {
+                                    System.err.println("Errore durante la lettura di " + file.getName());
+                                    e.printStackTrace();
                                 }
+                            } else {
+                                out.println("ERR FILE NOT FOUND");
                             }
+
+                        } else {
+                            out.println("ERR CMD NOT ENOUGH");
                         }
-                    } else{
+                    } else {
                         out.println("ERR UNKNOWNCMD");
                     }
+                } else {
+                    out.println("ERR EMPTY REQUEST");
                 }
+            } else {
+                out.println("ERR NULL REQUEST");
             }
+
+            socket.close();
 
         } catch (Exception e) {
             out.println("ERR");
+            System.out.println(e.getMessage());
         }
-
     }
-
 }

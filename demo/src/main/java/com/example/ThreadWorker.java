@@ -91,18 +91,23 @@ public class ThreadWorker extends Thread {
                             }
 
                             if (fileExist) {
+                                try {
+                                    byte[] dati = Files.readAllBytes(file.toPath());
+                                    String contenuto = new String(dati, StandardCharsets.UTF_8);
+
+                                    out.println("OK FILE");
+                                    out.println("Content-Type: " + intestazione);
+                                    out.println("Content-Length: " + dati.length);
+                                    out.println();
+                                    out.println(contenuto);
+                                    out.flush();
+
+                                    out.println("DONE, BYEE");
+
+                                } catch (Exception e) {
+                                    out.println("ERR READ");
+                                }
                                 
-                                byte[] dati = Files.readAllBytes(file.toPath());
-                                String contenuto = new String(dati, StandardCharsets.UTF_8);
-
-                                out.println("OK FILE");
-                                out.println("Content-Type: " + intestazione);
-                                out.println("Content-Length: " + dati.length);
-                                out.println();
-                                out.println(contenuto);
-                                out.flush();
-
-                                out.println("DONE, BYEE");
                                 socket.close();
     
                             } else {
@@ -125,7 +130,7 @@ public class ThreadWorker extends Thread {
             socket.close();
 
         } catch (Exception e) {
-            out.println("ERR");
+            out.println("ERR READ");
             System.out.println(e.getMessage());
         }
     }

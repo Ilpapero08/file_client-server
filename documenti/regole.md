@@ -1,0 +1,22 @@
+# Regole
+
+- Il server Java deve ascoltare sulla porta **3000**.
+- I file devono trovarsi nella cartella `documenti`.
+- La comunicazione avviene tramite TCP e utilizza UTF-8.
+- Ogni connessione gestisce una sola richiesta e una sola risposta.
+- La richiesta deve avere il formato `LEGGI nomefile.txt`.
+- Il comando deve essere maiuscolo.
+- Sono ammessi solo nomi semplici con estensione `.txt`, senza `/`, `\`, `..` o spazi.
+- Il server deve controllare la richiesta prima di accedere al file.
+- La risposta contiene uno stato, una riga vuota e, in caso di successo, il contenuto del file.
+- Gli stati possibili sono:
+  - `OK FILE`
+  - `ERR SYNTAX`
+  - `ERR UNKNOWNCMD`
+  - `ERR NOTFOUND`
+- La fine della risposta è segnalata dalla chiusura del socket.
+- Il server deve rimanere attivo per accettare nuove connessioni.
+- Un errore su una connessione non deve arrestare il server.
+- Utilizzare `ServerSocket`, `Socket`, `BufferedReader` e `PrintWriter`.
+- Per i test utilizzare `nc localhost 3000`.
+- Completare e verificare ogni tappa prima di passare alla successiva.

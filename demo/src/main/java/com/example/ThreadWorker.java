@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import javax.swing.text.StyledEditorKit.BoldAction;
+
 public class ThreadWorker extends Thread {
 
     private Socket socket;
@@ -23,6 +25,7 @@ public class ThreadWorker extends Thread {
     }
 
     File cartella = new File("documenti");
+    String[] estenzioni_ammesse = {"txt","md","csv"};
     
     @Override
     public void run() {
@@ -35,6 +38,8 @@ public class ThreadWorker extends Thread {
             this.in = in;
             this.out = out;
 
+            File file = null;
+
             out.println("Sei formidabile!");
 
             String richiesta = in.readLine();
@@ -46,14 +51,41 @@ public class ThreadWorker extends Thread {
 
                     if (parti[0].equals("LEGGI")) {
 
+                        Boolean fileExist = false;
+                        
+                        
                         if (parti.length == 2) {
-
+                            
                             String nomeFile = parti[1];
-                            File file = new File(cartella, nomeFile);
 
-                            if (file.isFile()) {
+                            if (nomeFile.contains(".")) {
+                                out.println("ERR SYNTAX");
+                                socket.close();
+                            }
+
+                            
+                            String provaFile;
+                            String estensione = null;
+                           
+                            for(int i=0; i<estenzioni_ammesse.length; i++){
+
+                                estensione = estenzioni_ammesse[i];
+                                provaFile = nomeFile + "." + estensione;
+
+                                file = new File(cartella, provaFile);
+
+                                if(file.isFile()){
+                                    fileExist = true;
+                                    break;
+                                } 
+
+                            }
+
+                            if (fileExist) {
 
                                 out.println("OK FILE");
+                                out.println("TYPE " + estensione);
+                                
                                 out.println();
 
                                 try (BufferedReader lettoreFile = new BufferedReader(
@@ -74,7 +106,7 @@ public class ThreadWorker extends Thread {
                                     e.printStackTrace();
                                 }
                             } else {
-                                out.println("ERR FILE NOT FOUND");
+                                out.println("ERR NOTFOUND");
                             }
 
                         } else {

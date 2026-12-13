@@ -25,7 +25,13 @@ public class ThreadWorker extends Thread {
     }
 
     File cartella = new File("documenti");
-    String[] estenzioni_ammesse = {"txt","md","csv"};
+    // String[] estenzioni_ammesse = {"txt","md","csv"};
+
+    String[][] TIPI = {
+        {"txt", "text/plain; charset=utf-8"},
+        {"md",  "text/markdown; charset=utf-8"},
+        {"csv", "text/csv; charset=utf-8"},
+    };
     
     @Override
     public void run() {
@@ -66,10 +72,12 @@ public class ThreadWorker extends Thread {
                             
                             String provaFile;
                             String estensione = null;
+                            String intestazione = null;
                            
-                            for(int i=0; i<estenzioni_ammesse.length; i++){
+                            for(int i=0; i<TIPI.length; i++){
 
-                                estensione = estenzioni_ammesse[i];
+                                estensione = TIPI[i][0];
+                                intestazione = TIPI[i][1];
                                 provaFile = nomeFile + "." + estensione;
 
                                 file = new File(cartella, provaFile);
@@ -84,7 +92,7 @@ public class ThreadWorker extends Thread {
                             if (fileExist) {
 
                                 out.println("OK FILE");
-                                out.println("TYPE " + estensione);
+                                out.println("Content-Type: " + intestazione);
                                 
                                 out.println();
 

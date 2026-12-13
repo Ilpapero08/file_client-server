@@ -59,17 +59,18 @@ public class ThreadWorker extends Thread {
                     if (parti[0].equals("LEGGI")) {
 
                         Boolean fileExist = false;
-                        
-                        
-                        if (parti.length == 2) {
-                            
-                            String nomeFile = parti[1];
+                        String nomeFile = parti[1];
 
-                            if (nomeFile.contains(".")) {
-                                risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
+                        
+                        if (parti.length == 3 && !nomeFile.contains(".") && parti[2].startsWith("ARCH/") && parti[1].startsWith("/")) {
+                            
+                            String[] risorsa_sistemata = parti[1].split("/");
+                            nomeFile = risorsa_sistemata[1];
+
+                            if(!parti[2].endsWith("1.0")){
+                                risposta(505, "Version Not Supported", "text/plain; charset=utf-8", "Versione non supportata", null);
                                 socket.close();
                             }
-
                             
                             String provaFile;
                             String estensione = null;
@@ -97,8 +98,6 @@ public class ThreadWorker extends Thread {
 
                                     risposta(200, "OK", intestazione, contenuto, dati);
 
-                                    
-
                                 } catch (Exception e) {
                                     risposta(500, "Internal Server Error", "text/plain; charset=utf-8", "Problema del server", null);
                                 }
@@ -119,8 +118,8 @@ public class ThreadWorker extends Thread {
             } else {
                 risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
             }
-
-            socket.close();
+        
+        socket.close();
 
         } catch (Exception e) {
             risposta(500, "Internal Server Error", "text/plain; charset=utf-8", "Problema del server", null);
@@ -142,9 +141,10 @@ public class ThreadWorker extends Thread {
         }
 
         out.println();
-        out.println(contenuto);
-        out.println("DONE, BYEE");
+        out.print(contenuto);
+        out.println();
+        out.print("DONE, BYEE");
         out.flush();
-
+        
     }
 }

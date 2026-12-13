@@ -66,7 +66,7 @@ public class ThreadWorker extends Thread {
                             String nomeFile = parti[1];
 
                             if (nomeFile.contains(".")) {
-                                out.println("ERR SYNTAX");
+                                risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
                                 socket.close();
                             }
 
@@ -95,43 +95,56 @@ public class ThreadWorker extends Thread {
                                     byte[] dati = Files.readAllBytes(file.toPath());
                                     String contenuto = new String(dati, StandardCharsets.UTF_8);
 
-                                    out.println("OK FILE");
-                                    out.println("Content-Type: " + intestazione);
-                                    out.println("Content-Length: " + dati.length);
-                                    out.println();
-                                    out.println(contenuto);
-                                    out.flush();
+                                    risposta(200, "OK", intestazione, contenuto, dati);
 
-                                    out.println("DONE, BYEE");
+                                    
 
                                 } catch (Exception e) {
-                                    out.println("ERR READ");
+                                    risposta(500, "Internal Server Error", "text/plain; charset=utf-8", "Problema del server", null);
                                 }
-                                
-                                socket.close();
     
                             } else {
-                                out.println("ERR NOTFOUND");
+                                risposta(404, "Not Found", "text/plain; charset=utf-8", "La risorsa " + "'"+ parti[1] + "'" + " non esiste", null);
                             }
 
                         } else {
-                            out.println("ERR SYNTAX");
+                            risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
                         }
                     } else {
-                        out.println("ERR UNKNOWNCMD");
+                        risposta(501, "Not Implemented", "text/plain; charset=utf-8", "Comando non supportato", null);
                     }
                 } else {
-                    out.println("ERR SYNTAX");
+                    risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
                 }
             } else {
-                out.println("ERR NULL REQUEST");
+                risposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non valida", null);
             }
 
             socket.close();
 
         } catch (Exception e) {
-            out.println("ERR READ");
+            risposta(500, "Internal Server Error", "text/plain; charset=utf-8", "Problema del server", null);
             System.out.println(e.getMessage());
         }
+    }
+
+    private void risposta(Integer codice, String frase, String tipo, String contenuto, byte[] dati){
+
+        out.println(codice + " " + frase);
+        out.println("Content-Type: " + tipo);
+
+        if(dati == null){
+            byte[] data = contenuto.getBytes(StandardCharsets.UTF_8);
+            out.println("Content-Length: " + data.length);
+
+        } else{
+            out.println("Content-Length: " + dati.length);
+        }
+
+        out.println();
+        out.println(contenuto);
+        out.println("DONE, BYEE");
+        out.flush();
+
     }
 }

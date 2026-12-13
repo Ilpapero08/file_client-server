@@ -9,6 +9,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -90,29 +91,20 @@ public class ThreadWorker extends Thread {
                             }
 
                             if (fileExist) {
+                                
+                                byte[] dati = Files.readAllBytes(file.toPath());
+                                String contenuto = new String(dati, StandardCharsets.UTF_8);
 
                                 out.println("OK FILE");
                                 out.println("Content-Type: " + intestazione);
-                                
+                                out.println("Content-Length: " + dati.length);
                                 out.println();
+                                out.println(contenuto);
+                                out.flush();
 
-                                try (BufferedReader lettoreFile = new BufferedReader(
-                                        new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-
-                                    String riga;
-                                                
-                                    while ((riga = lettoreFile.readLine()) != null) {
-                                        out.println(riga);
-                                    }   
-                                    
-                                    out.println();
-                                    out.println("DONE, BYEE");
-                                    socket.close();
-
-                                } catch (IOException e) {
-                                    System.err.println("Errore durante la lettura di " + file.getName());
-                                    e.printStackTrace();
-                                }
+                                out.println("DONE, BYEE");
+                                socket.close();
+    
                             } else {
                                 out.println("ERR NOTFOUND");
                             }

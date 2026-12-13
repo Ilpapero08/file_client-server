@@ -23,7 +23,7 @@ public class ThreadWorker extends Thread {
     }
 
     File cartella = new File("documenti");
-
+    
     @Override
     public void run() {
 
@@ -78,13 +78,13 @@ public class ThreadWorker extends Thread {
                             }
 
                         } else {
-                            out.println("ERR CMD NOT ENOUGH");
+                            out.println("ERR SYNTAX");
                         }
                     } else {
                         out.println("ERR UNKNOWNCMD");
                     }
                 } else {
-                    out.println("ERR EMPTY REQUEST");
+                    out.println("ERR SYNTAX");
                 }
             } else {
                 out.println("ERR NULL REQUEST");

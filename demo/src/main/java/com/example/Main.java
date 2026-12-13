@@ -9,7 +9,7 @@ public class Main {
         ServerSocket server = new ServerSocket(3000);
         do {
             Socket s = server.accept();
-            System.out.println("Qualcuno si è collegato! IP:" + s.getInetAddress());
+            System.out.println("Qualcuno si e' collegato! IP:" + s.getInetAddress());
             ThreadWorker thread = new ThreadWorker(s);
             thread.start();            
         } while (true);
